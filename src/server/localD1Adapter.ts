@@ -85,7 +85,7 @@ export function createLocalD1Database(dbPath?: string): D1DatabaseLike {
   sqlite.exec('PRAGMA foreign_keys = ON;');
   sqlite.exec('PRAGMA busy_timeout = 5000;');
 
-  // Ensure tables exist identically to migrations/0001_initial_schema.sql without modifying existing rows
+  // Keep the local development schema aligned with the current D1 migrations.
   sqlite.exec(`
     CREATE TABLE IF NOT EXISTS devices (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -161,6 +161,16 @@ export function createLocalD1Database(dbPath?: string): D1DatabaseLike {
       window_start INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS bot_link_queue (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      url TEXT NOT NULL,
+      source_chat_id TEXT,
+      source_message_id TEXT,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent')),
+      received_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      sent_at TEXT
+    );
+
     CREATE INDEX IF NOT EXISTS idx_submissions_status_submitted_at ON submissions(status, submitted_at DESC);
     CREATE INDEX IF NOT EXISTS idx_submissions_submitted_at ON submissions(submitted_at DESC);
     CREATE INDEX IF NOT EXISTS idx_submissions_device_id ON submissions(device_id, submitted_at DESC);
@@ -168,6 +178,11 @@ export function createLocalD1Database(dbPath?: string): D1DatabaseLike {
     CREATE INDEX IF NOT EXISTS idx_submissions_deleted_at ON submissions(deleted_at);
     CREATE INDEX IF NOT EXISTS idx_devices_ip_fp ON devices(last_ip_hash, fingerprint_hash);
     CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at DESC);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_bot_link_queue_source_message
+      ON bot_link_queue (source_chat_id, source_message_id)
+      WHERE source_chat_id IS NOT NULL AND source_message_id IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS idx_bot_link_queue_status_id
+      ON bot_link_queue (status, id);
   `);
 
   const auditLogCols = sqlite.prepare('PRAGMA table_info(audit_logs)').all() as Array<{ name: string }>;

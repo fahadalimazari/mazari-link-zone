@@ -877,6 +877,30 @@ export default function PublicPortal() {
                         </div>
                       </div>
 
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                        <p className="text-xs font-semibold text-slate-700">
+                          Join our WhatsApp Channels
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
+                          <a
+                            href="https://whatsapp.com/channel/0029VbEkCO9KLaHi1qysbw3c"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-slate-600 transition-colors hover:text-blue-700"
+                          >
+                            Backup Channel
+                          </a>
+                          <a
+                            href="https://whatsapp.com/channel/0029Vb6GUj8BPzjOWNfnhm1B"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-700 transition-colors hover:text-blue-800"
+                          >
+                            Mazari MD Bot Channel
+                          </a>
+                        </div>
+                      </div>
+
                       <div className="sr-only" aria-hidden="true">
                         <label htmlFor="website-field">Website</label>
                         <input

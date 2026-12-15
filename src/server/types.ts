@@ -30,6 +30,7 @@ export interface WorkerEnv {
   IP_HASH_SALT?: string;
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD?: string;
+  BOT_API_TOKEN?: string;
   ALLOWED_ORIGINS?: string;
   TURNSTILE_SECRET_KEY?: string;
   VITE_TURNSTILE_SITE_KEY?: string;

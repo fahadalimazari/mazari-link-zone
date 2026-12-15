@@ -69,6 +69,12 @@ export const submitLinkSchema = z.object({
   challengeAnswer: z.union([z.string(), z.number()]).optional(),
 });
 
+export const botQueueLinkSchema = z.object({
+  url: z.string().trim().min(1).max(2048),
+  sourceChatId: z.string().trim().min(1).max(256).optional(),
+  sourceMessageId: z.string().trim().min(1).max(256).optional(),
+});
+
 export const adminBootstrapSchema = z.object({
   email: z.string().trim().email().max(120),
   displayName: z.string().trim().min(2).max(60).optional().default('Owner'),

@@ -6,6 +6,7 @@ import {
   isAllowedOrigin,
 } from './middleware.ts';
 import { adminRouter } from './routes/admin.ts';
+import { botRouter } from './routes/bot.ts';
 import { publicRouter } from './routes/public.ts';
 
 export const honoApp = new Hono<AppHonoEnv>();
@@ -60,6 +61,7 @@ honoApp.use('/api/*', enforceOriginAndCsrf);
 
 honoApp.route('/api', publicRouter);
 honoApp.route('/api/admin', adminRouter);
+honoApp.route('/api/bot', botRouter);
 
 honoApp.notFound((c) => {
   return c.json({ error: 'API endpoint not found.' }, 404);
