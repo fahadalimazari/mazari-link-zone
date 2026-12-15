@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mazari-link-zone-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "ALLOWED_ORIGINS": "http://localhost:3000,http://localhost:5173"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mazari-link-zone-db",
+      "database_id": "a0c294cd-80d3-4797-923b-9669acfe716e",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Mazari Link Zone",
+  "description": "Premium WhatsApp group link submission platform with real-time owner moderation, server-enforced 24-hour device cooldowns, and comprehensive submission analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
