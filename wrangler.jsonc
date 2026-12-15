@@ -9,7 +9,7 @@
   },
   "vars": {
     "NODE_ENV": "production",
-    "ALLOWED_ORIGINS": "http://localhost:3000,http://localhost:5173"
+    "ALLOWED_ORIGINS": "http://localhost:3000,http://localhost:5173,https://mazari-link-zone.vercel.app"
   },
   "d1_databases": [
     {
