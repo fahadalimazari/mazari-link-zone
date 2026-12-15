@@ -877,30 +877,6 @@ export default function PublicPortal() {
                         </div>
                       </div>
 
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                        <p className="text-xs font-semibold text-slate-700">
-                          Join our WhatsApp Channels
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
-                          <a
-                            href="https://whatsapp.com/channel/0029VbEkCO9KLaHi1qysbw3c"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-slate-600 transition-colors hover:text-blue-700"
-                          >
-                            Backup Channel
-                          </a>
-                          <a
-                            href="https://whatsapp.com/channel/0029Vb6GUj8BPzjOWNfnhm1B"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-700 transition-colors hover:text-blue-800"
-                          >
-                            Mazari MD Bot Channel
-                          </a>
-                        </div>
-                      </div>
-
                       <div className="sr-only" aria-hidden="true">
                         <label htmlFor="website-field">Website</label>
                         <input
@@ -943,6 +919,28 @@ export default function PublicPortal() {
                       </motion.button>
                     </form>
                   )}
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <a
+                    href="https://whatsapp.com/channel/0029VbEkCO9KLaHi1qysbw3c"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Join Backup Channel"
+                    className="inline-flex min-h-12 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-blue-300 hover:text-blue-700"
+                  >
+                    <span>Backup Channel</span>
+                    <span className="text-blue-600">Join Now</span>
+                  </a>
+                  <a
+                    href="https://whatsapp.com/channel/0029Vb6GUj8BPzjOWNfnhm1B"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Follow Mazari MD Bot Channel"
+                    className="inline-flex min-h-12 items-center justify-between gap-3 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+                  >
+                    <span>Mazari MD Bot Channel</span>
+                    <span>Follow Now</span>
+                  </a>
                 </div>
               </motion.div>
 
