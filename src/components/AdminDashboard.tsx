@@ -293,6 +293,19 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
+function formatShareMessage(link: string): string {
+  return `🔗 *MAZARI LINK ZONE*
+
+🌐 *LINK:*
+${link}
+
+🔗 *SUBMIT YOUR LINK*
+https://mazari-link-zone.vercel.app/
+
+⚡ *MAZARI MD BOT*
+https://mazari-bot-pair.vercel.app/`;
+}
+
 export default function AdminDashboard({
   admin,
   onAdminUpdated,
@@ -778,7 +791,7 @@ export default function AdminDashboard({
       return;
     }
     const alreadyCopied = Boolean(item.copied_at);
-    const copiedOk = await copyTextToClipboard(item.canonical_url);
+    const copiedOk = await copyTextToClipboard(formatShareMessage(item.canonical_url));
     if (!copiedOk) {
       showToast('Clipboard copy failed. Please allow clipboard permission.');
       return;
