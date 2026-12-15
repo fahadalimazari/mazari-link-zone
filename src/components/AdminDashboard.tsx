@@ -1668,7 +1668,11 @@ export default function AdminDashboard({
         }`}
       >
         {/* Top Header with Live Notification Bell */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/85 px-3 py-3 backdrop-blur-md sm:px-6 lg:px-8">
+        <header
+          className={`fixed inset-x-0 top-0 z-30 flex h-[65px] items-center justify-between gap-2 border-b border-slate-200 bg-white/85 px-3 py-3 backdrop-blur-md sm:px-6 lg:px-8 ${
+            sidebarCollapsed ? 'lg:left-20' : 'lg:left-64'
+          }`}
+        >
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -1845,6 +1849,7 @@ export default function AdminDashboard({
             </button>
           </div>
         </header>
+        <div className="h-[65px] shrink-0" aria-hidden="true" />
 
         {/* Live Toast Notification */}
         <AnimatePresence>
