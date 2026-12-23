@@ -58,6 +58,8 @@ export function getRuntimeConfig(env: Partial<WorkerEnv>): RuntimeConfig {
     allowedOrigins: parseAllowedOrigins(env.ALLOWED_ORIGINS),
     turnstileSecretKey: (env.TURNSTILE_SECRET_KEY || '').trim(),
     turnstileSiteKey: (env.TURNSTILE_SITE_KEY || env.VITE_TURNSTILE_SITE_KEY || '').trim(),
+    botWebhookUrl: (env.BOT_WEBHOOK_URL || '').trim(),
+    botWebhookSecret: (env.BOT_WEBHOOK_SECRET || '').trim(),
     cooldownHours: 24,
     maxSubmissionsPerIp24h: 3,
   };

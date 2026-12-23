@@ -31,6 +31,8 @@ export interface WorkerEnv {
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD?: string;
   BOT_API_TOKEN?: string;
+  BOT_WEBHOOK_URL?: string;
+  BOT_WEBHOOK_SECRET?: string;
   ALLOWED_ORIGINS?: string;
   TURNSTILE_SECRET_KEY?: string;
   VITE_TURNSTILE_SITE_KEY?: string;
@@ -47,6 +49,8 @@ export interface RuntimeConfig {
   allowedOrigins: string[];
   turnstileSecretKey: string;
   turnstileSiteKey: string;
+  botWebhookUrl: string;
+  botWebhookSecret: string;
   cooldownHours: number;
   maxSubmissionsPerIp24h: number;
 }

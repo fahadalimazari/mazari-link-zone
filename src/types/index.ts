@@ -24,6 +24,11 @@ export interface PublicStatusResponse {
   recentSubmissions: DeviceSubmissionSummary[];
 }
 
+export interface PublicStatsResponse {
+  submittedToday: number;
+  totalSubmitted: number;
+}
+
 export interface ChallengeResponse {
   mode: 'turnstile' | 'none';
   siteKey?: string;

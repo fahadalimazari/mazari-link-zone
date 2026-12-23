@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { isSpamName, sendBotWebhook } from '../botWebhook.ts';
 import { writeAuditLog } from '../db.ts';
 import { type AppHonoEnv, d1RateLimiter } from '../middleware.ts';
 import {
@@ -154,6 +155,26 @@ export const publicRouter = new Hono<AppHonoEnv>();
 
 publicRouter.get('/health', (c) => {
   return c.json({ ok: true, service: 'mazari-link-zone', runtime: 'workers-hono-d1' });
+});
+
+// Public stats for the homepage: only two real numbers from D1.
+// "Today" is the current UTC date; deleted submissions are not counted.
+publicRouter.get('/stats', async (c) => {
+  const db = c.get('db');
+  const row = await db
+    .prepare(
+      `SELECT
+         SUM(CASE WHEN date(submitted_at) = date('now') THEN 1 ELSE 0 END) AS submitted_today,
+         COUNT(*) AS total_submitted
+       FROM submissions
+       WHERE deleted_at IS NULL`
+    )
+    .first<{ submitted_today: number | null; total_submitted: number }>();
+
+  return c.json({
+    submittedToday: Number(row?.submitted_today ?? 0),
+    totalSubmitted: Number(row?.total_submitted ?? 0),
+  });
 });
 
 publicRouter.get('/challenge', async (c) => {
@@ -481,6 +502,44 @@ publicRouter.post('/submissions', submitBurstLimiter, async (c) => {
       actorIdentifier: device.device_uuid,
       snapshot: createdRow ?? { referenceCode, canonicalUrl: urlCheck.canonicalUrl, submittedAt },
     });
+
+    // Bot webhook (website -> bot; the bot does not poll). Spam-looking
+    // submissions stay pending for admin review and are never auto-posted.
+    if (spamScore >= 35 || isSpamName(payload.groupName, cleanCategory)) {
+      try {
+        await writeAuditLog(db, {
+          submissionId,
+          referenceCode,
+          action: 'webhook_skipped_spam',
+          actorType: 'system',
+          actorIdentifier: 'linkzone-webhook',
+          snapshot: { referenceCode, spamScore, groupName: payload.groupName || null, category: cleanCategory },
+        });
+      } catch (auditErr) {
+        console.error('Failed to write webhook_skipped_spam audit log:', auditErr);
+      }
+    } else {
+      // Send after a 15-second delay, in the background. The user
+      // response below must not wait for the bot.
+      const webhookTask = (async () => {
+        await new Promise((resolve) => setTimeout(resolve, 15_000));
+        await sendBotWebhook(cfg, {
+          id: referenceCode,
+          canonical_url: urlCheck.canonicalUrl,
+          group_name: payload.groupName || null,
+          category: cleanCategory,
+        });
+      })().catch((err) => {
+        console.error('Bot webhook background task failed:', err);
+      });
+
+      try {
+        c.executionCtx.waitUntil(webhookTask);
+      } catch {
+        // Local Node dev has no executionCtx; the promise above is
+        // already running fire-and-forget.
+      }
+    }
 
     const unlocksAt = new Date(Date.parse(submittedAt) + cfg.cooldownHours * 60 * 60 * 1000).toISOString();
 

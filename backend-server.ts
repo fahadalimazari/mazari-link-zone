@@ -18,6 +18,8 @@ function buildBackendEnv(db: ReturnType<typeof createLocalD1Database>): WorkerEn
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
     TURNSTILE_SITE_KEY: process.env.TURNSTILE_SITE_KEY,
     VITE_TURNSTILE_SITE_KEY: process.env.VITE_TURNSTILE_SITE_KEY,
+    BOT_WEBHOOK_URL: process.env.BOT_WEBHOOK_URL,
+    BOT_WEBHOOK_SECRET: process.env.BOT_WEBHOOK_SECRET,
   };
 }
 
