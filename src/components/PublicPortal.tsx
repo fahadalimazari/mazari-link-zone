@@ -5,6 +5,7 @@ import {
   Ban,
   CheckCircle2,
   ClipboardPaste,
+  Clock,
   Lock,
   RefreshCw,
 } from 'lucide-react';
@@ -90,6 +91,7 @@ export default function PublicPortal() {
   } | null>(null);
 
   const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [pauseRemainingSeconds, setPauseRemainingSeconds] = useState(0);
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetId = useRef<string | undefined>(undefined);
 
@@ -128,6 +130,7 @@ export default function PublicPortal() {
         const data = (await res.json()) as PublicStatusResponse;
         setStatusData(data);
         setRemainingSeconds(data.remainingSeconds || 0);
+        setPauseRemainingSeconds(data.pauseRemainingSeconds || 0);
       }
     } catch {
       setErrorMsg('Unable to connect to the server. Please refresh the page.');
@@ -170,8 +173,44 @@ export default function PublicPortal() {
     return () => window.clearInterval(timer);
   }, [statusData?.unlocksAt, statusData?.inCooldown, fpHash, loadStatus, loadChallenge]);
 
+  // Anti-spam auto-stop countdown: tick down to reopening, then reload.
+  useEffect(() => {
+    if (!statusData?.submissionsPaused || !statusData.pauseResumesAt) {
+      setPauseRemainingSeconds(0);
+      return;
+    }
+    const updateTick = () => {
+      const resumesMs = Date.parse(statusData.pauseResumesAt!);
+      const diffSec = Math.max(0, Math.ceil((resumesMs - Date.now()) / 1000));
+      setPauseRemainingSeconds(diffSec);
+      if (diffSec === 0) {
+        loadStatus(fpHash);
+        loadChallenge();
+      }
+    };
+    updateTick();
+    const timer = window.setInterval(updateTick, 1000);
+    return () => window.clearInterval(timer);
+  }, [statusData?.submissionsPaused, statusData?.pauseResumesAt, fpHash, loadStatus, loadChallenge]);
+
+  // Quietly refresh status once a minute so a pause starting or ending
+  // while the page is open is reflected without a manual reload. Form
+  // inputs and the follow-gate unlock are kept in state, so nothing the
+  // visitor typed is lost.
+  useEffect(() => {
+    if (!fpHash) return;
+    const timer = window.setInterval(() => {
+      loadStatus(fpHash);
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [fpHash, loadStatus]);
+
   const formVisible =
-    !loading && !statusData?.isBlocked && !statusData?.inCooldown && gateUnlocked;
+    !loading &&
+    !statusData?.isBlocked &&
+    !statusData?.inCooldown &&
+    !statusData?.submissionsPaused &&
+    gateUnlocked;
 
   useEffect(() => {
     if (!formVisible) return;
@@ -281,7 +320,9 @@ export default function PublicPortal() {
 
       if (!res.ok) {
         setErrorMsg(data.error || 'Submission could not be completed.');
-        if (data.inCooldown && data.unlocksAt) {
+        if (data.submissionsPaused) {
+          await loadStatus(fpHash);
+        } else if (data.inCooldown && data.unlocksAt) {
           await loadStatus(fpHash);
         } else {
           await loadChallenge();
@@ -310,6 +351,7 @@ export default function PublicPortal() {
   };
 
   const countdown = formatCountdown(remainingSeconds);
+  const pauseCountdown = formatCountdown(pauseRemainingSeconds);
 
   const inputClass =
     'min-h-[46px] w-full rounded-lg border border-white/12 bg-[#1b1b1e] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-red-600 focus:outline-none transition-colors';
@@ -438,6 +480,43 @@ export default function PublicPortal() {
                     </span>
                   </p>
                 </div>
+              </div>
+            ) : statusData?.submissionsPaused ? (
+              <div className="rounded-xl border border-white/10 bg-black/40 p-5 text-center">
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-red-600/40 bg-red-600/10 text-red-500">
+                  <Clock className="h-5 w-5" />
+                </div>
+                <h2 className="mt-3 text-base font-semibold text-white">
+                  Submissions Temporarily Paused
+                </h2>
+                <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-zinc-400">
+                  To prevent spam, link submissions pause for 30 minutes, three times a day, at
+                  random times. Please try again shortly.
+                </p>
+                <div className="mx-auto mt-4 grid max-w-[220px] grid-cols-2 divide-x divide-white/10 rounded-xl border border-white/10 bg-black/40 font-mono tabular-nums">
+                  <div className="px-2 py-3.5">
+                    <span className="block text-2xl font-bold text-white">
+                      {pauseCountdown.minutes}
+                    </span>
+                    <span className="mt-0.5 block font-sans text-[11px] text-zinc-500">
+                      Minutes
+                    </span>
+                  </div>
+                  <div className="px-2 py-3.5">
+                    <span className="block text-2xl font-bold text-red-500">
+                      {pauseCountdown.seconds}
+                    </span>
+                    <span className="mt-0.5 block font-sans text-[11px] text-zinc-500">
+                      Seconds
+                    </span>
+                  </div>
+                </div>
+                <p className="mt-3 text-xs text-zinc-500">
+                  Submissions reopen at{' '}
+                  <span className="font-mono font-medium text-zinc-300 tabular-nums">
+                    {formatDateTime(statusData.pauseResumesAt ?? null)}
+                  </span>
+                </p>
               </div>
             ) : !gateUnlocked ? (
               <div className="rounded-xl border border-white/10 bg-black/40 p-5 text-center">

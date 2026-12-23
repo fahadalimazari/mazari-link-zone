@@ -13,6 +13,11 @@ export interface DeviceSubmissionSummary {
 
 export interface PublicStatusResponse {
   canSubmit: boolean;
+  // Anti-spam auto-stop (3 random 30-minute pauses per day). Optional so
+  // the frontend still works against an older backend during deploys.
+  submissionsPaused?: boolean;
+  pauseResumesAt?: string | null;
+  pauseRemainingSeconds?: number;
   isBlocked: boolean;
   blockReason: string | null;
   inCooldown: boolean;

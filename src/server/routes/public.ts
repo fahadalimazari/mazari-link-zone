@@ -1,4 +1,5 @@
-import { Hono } from 'hono';
+import { Hono, type MiddlewareHandler } from 'hono';
+import { AUTO_STOP_MESSAGE, getAutoStopStatus } from '../autoStop.ts';
 import { isSpamName, sendBotWebhook } from '../botWebhook.ts';
 import { writeAuditLog } from '../db.ts';
 import { type AppHonoEnv, d1RateLimiter } from '../middleware.ts';
@@ -214,6 +215,7 @@ publicRouter.get('/submissions/status', async (c) => {
   );
 
   const cooldown = computeDeviceCooldown(device, cfg.cooldownHours);
+  const autoStop = getAutoStopStatus();
   const recentHistoryRes = await db
     .prepare(
       `SELECT reference_code, canonical_url, group_name, category, status, rejection_reason, submitted_at, reviewed_at
@@ -226,7 +228,10 @@ publicRouter.get('/submissions/status', async (c) => {
     .all<SubmissionSummaryRow>();
 
   return c.json({
-    canSubmit: !device.is_blocked && !cooldown.inCooldown,
+    canSubmit: !device.is_blocked && !cooldown.inCooldown && !autoStop.paused,
+    submissionsPaused: autoStop.paused,
+    pauseResumesAt: autoStop.resumesAt,
+    pauseRemainingSeconds: autoStop.remainingSeconds,
     isBlocked: Boolean(device.is_blocked),
     blockReason: device.block_reason,
     inCooldown: cooldown.inCooldown,
@@ -247,7 +252,27 @@ const submitBurstLimiter = d1RateLimiter({
     'Too many submission attempts from this connection. Please wait a few minutes and try again.',
 });
 
-publicRouter.post('/submissions', submitBurstLimiter, async (c) => {
+// Anti-spam auto-stop: 3 random 30-minute pauses per day (Pakistan time).
+// Runs before the burst limiter so paused attempts never count against a
+// visitor, and before any device/cooldown claim so nobody loses their
+// 24-hour slot to a paused attempt. Admin routes are not affected.
+const autoStopGuard: MiddlewareHandler<AppHonoEnv> = async (c, next) => {
+  const autoStop = getAutoStopStatus();
+  if (autoStop.paused) {
+    return c.json(
+      {
+        error: AUTO_STOP_MESSAGE,
+        submissionsPaused: true,
+        pauseResumesAt: autoStop.resumesAt,
+        pauseRemainingSeconds: autoStop.remainingSeconds,
+      },
+      503
+    );
+  }
+  await next();
+};
+
+publicRouter.post('/submissions', autoStopGuard, submitBurstLimiter, async (c) => {
   const cfg = c.get('config');
   const db = c.get('db');
 
